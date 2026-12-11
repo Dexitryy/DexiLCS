@@ -9,8 +9,8 @@ import java.util.regex.Pattern;
 
 /**
  * Counts a crate only when the server message looks like:
- *   "<yourname> just found a loot crate! There are 20 remaining."
- * and <yourname> matches the configured username (default: Dexitryy).
+ *   "<name> just found a loot crate! There are N remaining."
+ * and <name> matches your tracked name (set it in the K menu).
  */
 public final class ChatTracker {
     private static final Pattern CRATE = Pattern.compile(
@@ -28,9 +28,7 @@ public final class ChatTracker {
         if (!m.find()) {
             return;
         }
-        if (!m.group(1).equalsIgnoreCase(CrateData.getUsername())) {
-            return;
-        }
+        String name = m.group(1);
 
         // Ignore the exact same line arriving twice within 1.5s (duplicate packets).
         long now = System.currentTimeMillis();
@@ -40,6 +38,9 @@ public final class ChatTracker {
         lastRaw = raw;
         lastTime = now;
 
+        if (!name.equalsIgnoreCase(CrateData.getUsername())) {
+            return;
+        }
         CrateData.add(1);
 
         MinecraftClient mc = MinecraftClient.getInstance();

@@ -3,7 +3,7 @@ DEXILCS  (Fabric, Minecraft 1.21.11, client-only)
 FEATURES
 - Counts a crate ONLY when a server message says:
     "Dexitryy just found a loot crate! There are N remaining."
-  (name must match; other players' crates are ignored; typed player chat is ignored)
+  (name must match the 'Name to track' box in the K menu; defaults to your own Minecraft name)
 - Press K for the penguin menu: -10 / -1 / +1 / +10 and a box to type your own number.
 - /lootcratestotal prints the same total.
 - Saved in .minecraft/config/dexilcs.json  (change "username" there if needed)
