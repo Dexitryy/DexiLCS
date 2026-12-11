@@ -9,7 +9,7 @@ import net.minecraft.util.Formatting;
 
 public class CratesScreen extends Screen {
     private static final int W = 280;
-    private static final int H = 190;
+    private static final int H = 226;
 
     private static final int NAVY = 0xFF102A43;
     private static final int NAVY_LIGHT = 0xFF18405F;
@@ -20,6 +20,7 @@ public class CratesScreen extends Screen {
     private static final int ORANGE = 0xFFFF9F1C;
 
     private TextFieldWidget field;
+    private TextFieldWidget nameField;
     private int left;
     private int top;
 
@@ -55,17 +56,40 @@ public class CratesScreen extends Screen {
         addDrawableChild(ButtonWidget.builder(Text.literal("+10"), b -> change(10))
                 .dimensions(cx + 94, rowY, 36, 20).build());
 
+        nameField = new TextFieldWidget(this.textRenderer, cx - 70, top + 142, 140, 20, Text.literal("Username"));
+        nameField.setMaxLength(16);
+        nameField.setTextPredicate(s -> s.matches("[A-Za-z0-9_]{0,16}"));
+        nameField.setText(CrateData.getUsername());
+        nameField.setChangedListener(s -> {
+            if (s.length() >= 3) {
+                CrateData.setUsername(s);
+            }
+        });
+        addDrawableChild(nameField);
+
         addDrawableChild(ButtonWidget.builder(notifyLabel(), b -> {
             CrateData.setNotify(!CrateData.isNotify());
             b.setMessage(notifyLabel());
-        }).dimensions(cx - 70, top + 126, 140, 20).build());
+        }).dimensions(cx - 138, top + 170, 136, 20).build());
+
+        addDrawableChild(ButtonWidget.builder(usageLabel(), b -> {
+            CrateData.setUsage(CrateData.isUsageOn() ? "no" : "yes");
+            if (CrateData.isUsageOn()) {
+                UsageReporter.sendAsync();
+            }
+            b.setMessage(usageLabel());
+        }).dimensions(cx + 2, top + 170, 136, 20).build());
 
         addDrawableChild(ButtonWidget.builder(Text.literal("Done"), b -> close())
-                .dimensions(cx - 40, top + 152, 80, 20).build());
+                .dimensions(cx - 40, top + 196, 80, 20).build());
     }
 
     private Text notifyLabel() {
-        return Text.literal("Action bar alert: " + (CrateData.isNotify() ? "ON" : "OFF"));
+        return Text.literal("Alerts: " + (CrateData.isNotify() ? "ON" : "OFF"));
+    }
+
+    private Text usageLabel() {
+        return Text.literal("Share usage: " + (CrateData.isUsageOn() ? "ON" : "OFF"));
     }
 
     private void change(long delta) {
@@ -78,6 +102,12 @@ public class CratesScreen extends Screen {
         super.tick();
         // Keep the box in sync if a crate is counted while the menu is open
         // (or restore it if it was left empty).
+        if (nameField != null && !nameField.isFocused()) {
+            String n = CrateData.getUsername();
+            if (!nameField.getText().equals(n)) {
+                nameField.setText(n);
+            }
+        }
         if (field != null && !field.isFocused()) {
             String t = Long.toString(CrateData.getTotal());
             if (!field.getText().equals(t)) {
@@ -122,6 +152,8 @@ public class CratesScreen extends Screen {
                         .formatted(Formatting.BOLD, Formatting.GOLD), cx, top + 64, 0xFFFFD166);
         c.drawCenteredTextWithShadow(this.textRenderer,
                 Text.literal("Type your own number in the box"), cx, top + 112, 0xFFA9BCD0);
+        c.drawCenteredTextWithShadow(this.textRenderer,
+                Text.literal("Name to track (as shown in the crate message)"), cx, top + 130, 0xFFFFFFFF);
     }
 
     // ---- tiny pixel penguin drawn from rectangles (no texture needed) ----
